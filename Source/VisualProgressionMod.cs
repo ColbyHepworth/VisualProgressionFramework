@@ -29,6 +29,8 @@ namespace VisualProgression
             TryPatch(harmony, typeof(MadeItemLookHook.DuringDeepDrilling), "deep drilling isn't watched, so drilled items keep their normal art");
             TryPatch(harmony, typeof(HarvestedItemLookHook), "harvesting isn't watched, so what the colony harvests keeps its normal art");
             TryPatch(harmony, typeof(StyleDominanceHook), "Ideology counts things with a look as another ideology's style");
+            TryPatch(harmony, typeof(SeparatePilesHooks.PickingUp), "a pawn picking up a pile that can't join what it carries can lose the items");
+            TryPatch(harmony, typeof(SeparatePilesHooks.DeliveryPiles), "builders list piles with different looks for one trip and can't gather them");
             TryPatch(harmony, typeof(TradeSilverRowHook), "silver with different looks is listed apart in a trade, and only the first row counts as money");
             TryPatch(harmony, typeof(TradeSilverRowLookHook), "a trade's silver row shows the colony's first silver stack, not the trader's silver");
             TryPatch(harmony, typeof(ItemNameHook), "items without a named look show the type's current-age name");
