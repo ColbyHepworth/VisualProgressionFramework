@@ -24,6 +24,7 @@ namespace VisualProgression
             TryPatch(harmony, typeof(MadeItemLookHook.DuringSurgery), "surgeries aren't watched, so their products keep their normal art");
             TryPatch(harmony, typeof(MadeItemLookHook.DuringGathering), "gathering from animals isn't watched, so milk, wool and the like keep their normal art");
             TryPatch(harmony, typeof(MadeItemLookHook.DuringExpandedGathering), "gathering from Vanilla Expanded animals isn't watched, so their products keep their normal art");
+            TryPatch(harmony, typeof(MadeItemLookHook.DuringProcessing), "Vanilla Expanded processors aren't watched, so what they make keeps its normal art");
             TryPatch(harmony, typeof(MadeItemLookHook.DuringMining), "mining isn't watched, so mined items keep their normal art");
             TryPatch(harmony, typeof(MadeItemLookHook.DuringDeepDrilling), "deep drilling isn't watched, so drilled items keep their normal art");
             TryPatch(harmony, typeof(StyleDominanceHook), "Ideology counts things with a look as another ideology's style");

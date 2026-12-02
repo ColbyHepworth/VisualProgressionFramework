@@ -9,7 +9,8 @@ namespace VisualProgression
 {
     /// <summary>
     /// Gives items a surgery produces, like hemogen packs and ova, items gathered from an animal, like milk, wool and a
-    /// boomalope's chemfuel, items the colony mines or deep drills, and items a colonist's job makes by name (found by
+    /// boomalope's chemfuel, items the colony mines or deep drills, items the colony's Vanilla Expanded Framework
+    /// processors put out, and items a colonist's job makes by name (found by
     /// <see cref="JobProductLookHook"/>) the look of the colony's age. They all make and place their items themselves
     /// instead of going through a bill's crafting step, so an item gets its look as it's made, before it can join a
     /// stack on the ground. A harvested organ gets the colony's age too. An implant removed from a body gets the age of
@@ -19,7 +20,7 @@ namespace VisualProgression
     {
         private const int WarningKey = 0x56504735;
         private static bool makingProducts;
-        private static bool mining;
+        private static bool notFromABody;
         private static Faction surgeryPatientFaction;
         private static HashSet<ThingDef> implants;
 
@@ -87,6 +88,50 @@ namespace VisualProgression
         }
 
         /// <summary>
+        /// What one of the colony's Vanilla Expanded Framework processors puts out, like a stew pot's stews or a
+        /// cheese press's cheese. The processor makes and places each result itself, on its own tick or when a pawn
+        /// empties it.
+        /// </summary>
+        [HarmonyPatch]
+        public static class DuringProcessing
+        {
+            private static bool Prepare()
+            {
+                if (!ModsConfig.IsActive("OskarPotocki.VanillaFactionsExpanded.Core"))
+                {
+                    return false;
+                }
+                if (TargetMethod() == null)
+                {
+                    Log.Warning("[Visual Progression] Couldn't find Vanilla Expanded Framework's processor code, so what its processors make keeps its normal art.");
+                    return false;
+                }
+                return true;
+            }
+
+            private static MethodBase TargetMethod()
+            {
+                return AccessTools.Method("PipeSystem.Process:TrySpawnAtCell");
+            }
+
+            private static void Prefix(ThingWithComps ___parent, out (bool makingProducts, bool notFromABody) __state)
+            {
+                __state = (makingProducts, notFromABody);
+                if (___parent != null && ___parent.Faction == Faction.OfPlayer)
+                {
+                    makingProducts = true;
+                    notFromABody = true;
+                }
+            }
+
+            private static void Finalizer((bool makingProducts, bool notFromABody) __state)
+            {
+                makingProducts = __state.makingProducts;
+                notFromABody = __state.notFromABody;
+            }
+        }
+
+        /// <summary>
         /// What a rock drops when one of the colony's pawns mines it. Rock broken any other way, by an explosion or
         /// another faction's pawn, drops items with their normal art.
         /// </summary>
@@ -95,20 +140,20 @@ namespace VisualProgression
         {
             // First, so the mark also covers what other mods add to the yield in their own patches here.
             [HarmonyPriority(Priority.First)]
-            private static void Prefix(Pawn pawn, out (bool makingProducts, bool mining) __state)
+            private static void Prefix(Pawn pawn, out (bool makingProducts, bool notFromABody) __state)
             {
-                __state = (makingProducts, mining);
+                __state = (makingProducts, notFromABody);
                 if (IsColonys(pawn))
                 {
                     makingProducts = true;
-                    mining = true;
+                    notFromABody = true;
                 }
             }
 
-            private static void Finalizer((bool makingProducts, bool mining) __state)
+            private static void Finalizer((bool makingProducts, bool notFromABody) __state)
             {
                 makingProducts = __state.makingProducts;
-                mining = __state.mining;
+                notFromABody = __state.notFromABody;
             }
         }
 
@@ -117,20 +162,20 @@ namespace VisualProgression
         public static class DuringDeepDrilling
         {
             [HarmonyPriority(Priority.First)]
-            private static void Prefix(Pawn driller, out (bool makingProducts, bool mining) __state)
+            private static void Prefix(Pawn driller, out (bool makingProducts, bool notFromABody) __state)
             {
-                __state = (makingProducts, mining);
+                __state = (makingProducts, notFromABody);
                 if (IsColonys(driller))
                 {
                     makingProducts = true;
-                    mining = true;
+                    notFromABody = true;
                 }
             }
 
-            private static void Finalizer((bool makingProducts, bool mining) __state)
+            private static void Finalizer((bool makingProducts, bool notFromABody) __state)
             {
                 makingProducts = __state.makingProducts;
-                mining = __state.mining;
+                notFromABody = __state.notFromABody;
             }
         }
 
@@ -158,9 +203,9 @@ namespace VisualProgression
                         return;
                     }
                     // Outside a surgery there's no patient, so an implant a job makes keeps its normal art. What
-                    // comes out of the ground is never an implant, even when some surgery gives the same item back,
-                    // like the wood of a peg leg.
-                    if (!mining && Implants().Contains(__result.def))
+                    // comes out of the ground or a processor is never an implant, even when some surgery gives the
+                    // same item back, like the wood of a peg leg.
+                    if (!notFromABody && Implants().Contains(__result.def))
                     {
                         look.ApplyLookForFactionAge(surgeryPatientFaction);
                     }
