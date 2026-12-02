@@ -27,6 +27,7 @@ namespace VisualProgression
             TryPatch(harmony, typeof(MadeItemLookHook.DuringProcessing), "Vanilla Expanded processors aren't watched, so what they make keeps its normal art");
             TryPatch(harmony, typeof(MadeItemLookHook.DuringMining), "mining isn't watched, so mined items keep their normal art");
             TryPatch(harmony, typeof(MadeItemLookHook.DuringDeepDrilling), "deep drilling isn't watched, so drilled items keep their normal art");
+            TryPatch(harmony, typeof(HarvestedItemLookHook), "harvesting isn't watched, so what the colony harvests keeps its normal art");
             TryPatch(harmony, typeof(StyleDominanceHook), "Ideology counts things with a look as another ideology's style");
             TryPatch(harmony, typeof(TradeSilverRowHook), "silver with different looks is listed apart in a trade, and only the first row counts as money");
             TryPatch(harmony, typeof(TradeSilverRowLookHook), "a trade's silver row shows the colony's first silver stack, not the trader's silver");
