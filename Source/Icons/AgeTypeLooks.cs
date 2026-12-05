@@ -42,6 +42,7 @@ namespace VisualProgression
             // Item labels are cached with the type's name in them.
             GenLabel.ClearCache();
             RefreshCachedIcons();
+            NiceBillTabIcons.ReadAgain();
         }
 
         /// <summary>The type's name from load while its name follows the age, or null when it shows that name anyway.</summary>
